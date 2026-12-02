@@ -1,0 +1,575 @@
+---
+title: "TUBES KOMSTAT"
+author: "AndraIlhamBintang_124450060_RC"
+date: "2026-11-24"
+output: html_document
+---
+
+**Kelompok 7**
+
+1.  **Hani Qurota Aini 124450020**
+2.  **Andra Ilham Bintang 124450060**
+3.  **Saskia Nova Magdalena 124450074**
+4.  **Rozak Ramdani 124450100**
+
+**TUGAS BESAR KOMPUTASI STATISTIKA**
+
+**Topik: Pengembangan Pemrograman Fungsi R**
+
+**Judul: Pengembangan Fungsi dan Kelas S3 pada R untuk Validasi dan Analisis Data Curah Hujan Harian Tahun 2019 (Studi Kasus: Stasiun Meteorologi Radin Intan II dan Stasiun Klimatologi Palembang)**
+
+**Data: Dataset of daily rainfall over four provinces of Southern Sumatra in 2019 (Mendeley Data)**
+
+**Kode:**
+
+BAGIAN 0: PERSIAPAN
+
+```{r}
+nama_bulan <- c("Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November",
+                "Desember")
+STATUS_LEVEL <- c("valid", "tidak terukur", "tidak ada data", "kosong")
+
+rr_2019 <- c(
+  # Januari (Stasiun Meteorologi Radin Inten II)
+  6.0, 18.4, 3.5, NA, 1.5, NA, 0.0, 7.0, 8888, 8888, 8888, 7.0, 28.8, 50.0,
+  26.1, 8888, 10.5, NA, 7.0, NA, NA, 71.5, 7.2, 0.5, 8.0, 32.0, 8888, 8888,
+  11.8, 24.0, 0.5,
+  # Februari (Stasiun Klimatologi Palembang)
+  NA, 8888, 8888, 65.4, NA, 14.5, 41.0, 24.5, 8.1, NA, 11.5, NA, 0.5, 5.5,
+  34.0, 14.9, 22.5, 1.5, NA, 7.5, 0.0, NA, 0.0, 38.5, 0.0, 0.0, 0.5, 7.5,
+  # Maret (Stasiun Klimatologi Palembang)
+  0.0, 4.8, 0.2, NA, 8888, 3.2, 0.8, 0.0, 5.9, 66.6, 0.3, 30.5, 15.5, 53.4,
+  NA, NA, 9.0, 0.2, 33.2, 34.5, 3.8, 8888, 0.1, 11.8, 17.0, 14.0, 80.5,
+  27.9, 3.5, 68.5, 0.0,
+  # April (Stasiun Klimatologi Palembang)
+  22.0, 0.0, NA, NA, 2.7, NA, 2.0, 34.0, 3.3, 42.0, 53.5, 28.2, 8888, 0.7,
+  0.0, 0.0, 34.0, 0.0, 24.5, 21.3, 0.0, 24.8, 6.0, 3.7, 11.5, 16.5, 18.5,
+  8888, NA, 0.0,
+  # Mei (Stasiun Klimatologi Palembang)
+  0.0, 33.5, 0.0, NA, 20.7, 26.0, 0.0, 0.0, NA, 0.0, 0.0, 0.0, 0.0, 7.0,
+  0.0, 8888, 20.5, 29.5, NA, 0.0, 4.8, 13.9, 0.0, NA, 5.0, 2.3, 8888, 1.0,
+  0.5, 0.5, 1.9,
+  # Juni (Stasiun Klimatologi Palembang)
+  0.3, 18.0, 8888, 0.0, NA, 0.0, 8.7, 0.0, 0.0, 0.2, 1.4, 39.7, 18.0, 0.9,
+  1.5, 3.4, 0.0, 3.8, 0.0, 1.6, 0.0, 0.0, 22.3, 8888, 8888, 0.0, 0.0, 8888,
+  NA, 0.0,
+  # Juli (Stasiun Klimatologi Palembang)
+  0.0, 0.0, NA, 0.0, 0.0, 13.0, 0.0, 0.9, 9.6, 0.0, 0.0, 0.0, NA, 0.0, 0.0,
+  0.0, 0.0, NA, 0.0, 5.5, 22.0, 45.0, 8888, 0.0, 0.0, 0.0, 0.0, NA, 0.0,
+  0.0, 0.0,
+  # Agustus (Stasiun Klimatologi Palembang)
+  0.0, NA, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, NA, 0.0, 0.0, 0.0, 0.0, 0.0,
+  0.0, NA, 0.0, 0.0, 0.0, 0.0, NA, 0.0, 0.0, 0.0, 0.0, NA, 8888, 0.5, 0.0,
+  0.0,
+  # September (Stasiun Klimatologi Palembang)
+  NA, NA, 0.0, 0.0, 0.0, NA, 0.0, 0.0, 0.0, 0.0, NA, 0.0, 0.0, 0.0, 0.0,
+  0.0, 0.0, 0.0, 0.0, 0.0, NA, NA, 0.0, 0.0, 14.5, 0.0, 0.0, 8888, 0.0,
+  0.4,
+  # Oktober (Stasiun Klimatologi Palembang)
+  NA, 0.0, 0.0, 8888, 0.0, NA, 0.0, 0.0, 8888, 0.0, NA, NA, 0.0, 0.0, 0.0,
+  NA, 8888, 5.8, 0.0, 0.0, NA, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 74.9,
+  0.0, NA,
+  # November (Stasiun Klimatologi Palembang)
+  0.0, 0.0, 24.5, NA, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 12.6,
+  20.5, 0.0, 0.0, 0.0, 0.2, 2.0, 0.0, 0.0, 6.5, 0.5, NA, 0.0, 8888, 0.0,
+  0.0, 8888,
+  # Desember (Stasiun Klimatologi Palembang)
+  0.0, 0.0, 8888, 4.2, 2.0, 8888, 7.5, 0.8, 8888, 1.5, 3.5, 0.0, 1.0, 76.2,
+  8888, 4.0, 1.5, 2.7, 60.5, 8888, 9.4, 0.6, 13.5, 8888, 6.5, 2.1, 30.5,
+  4.9, 0.0, 9.3, 0.0
+)
+
+data_hujan <- data.frame(
+  tanggal = seq(as.Date("2019-01-01"), by = "day", length.out = length(rr_2019)),
+  rr = rr_2019,
+  id_wmo = rep(c(96295, 96223), times = c(31, 334)),
+  nama_stasiun = rep(c("Stasiun Meteorologi Radin Inten II",
+                       "Stasiun Klimatologi Palembang"), times = c(31, 334)),
+  stringsAsFactors = FALSE
+)
+
+# Pemeriksaan keutuhan dataset (hitungan dari data sumber)
+stopifnot(nrow(data_hujan) == 365,
+          sum(is.na(data_hujan$rr)) == 48,
+          sum(data_hujan$rr == 8888, na.rm = TRUE) == 32)
+```
+
+**Penjelasan.**
+
+-   `nama_bulan` dan `STATUS_LEVEL` adalah konstanta yang dipakai berulang. `STATUS_LEVEL` memastikan keempat kategori status selalu muncul di tabel, meski jumlahnya nol.
+
+-   `rr_2019` berisi 365 nilai harian. `NA` adalah sel kosong, `8888` adalah kode tidak terukur. Nilai **sengaja tidak dibersihkan** di sini, karena pembersihan adalah tugas konstruktor.
+
+-   `data_hujan` menyusun tabel: tanggal dibuat otomatis berurutan mulai 1 Januari 2019, dan stasiun ditentukan oleh posisi (31 hari pertama Radin Inten II, 334 hari berikutnya Palembang). Ini sama dengan struktur CSV asli Anda.
+
+-   `stopifnot(...)` adalah alarm keutuhan. Jika ada nilai salah salin sehingga jumlah baris, sel kosong, atau kode 8888 berubah, skrip langsung berhenti.
+
+**Kaitan modul:** belum ada konsep baru; ini data masukan. Pemakaian `stop`-style pemeriksaan (`stopifnot`) menyiapkan pola validasi yang dipakai di konstruktor.
+
+**BAGIAN 1**: FUNGSI DASAR (Fungsi biasa, return(), argumen defaut)
+
+```{r}
+#Menentukan status tiap hari
+klasifikasi_status <- function(rr, kode_tidak_terukur = 8888,
+                               kode_tidak_ada = 9999) {
+  st <- ifelse(is.na(rr), "kosong",
+        ifelse(rr == kode_tidak_terukur, "tidak terukur",
+        ifelse(rr == kode_tidak_ada, "tidak ada data", "valid")))
+  return(st)
+}
+
+#Mengubah kode khusus menjadi NA(dibuat agar sederhana)
+bersihkan_kode <- function(rr, kode_hilang = c(8888, 9999)) {
+  rr[rr %in% kode_hilang] <- NA
+  return(rr)
+}
+
+#Pemcilan dengan aturan IQR
+deteksi_iqr <- function(x, k = 1.5) {
+  q   <- quantile(x, c(0.25, 0.75))
+  iqr <- q[2] - q[1]
+  return(which(x < q[1] - k * iqr | x > q[2] + k * iqr))
+}
+```
+
+**Penjelasan.**
+
+-   `klasifikasi_status` memberi label tiap hari: kosong, tidak terukur (8888), tidak ada data (9999), atau valid. `NA` diperiksa lebih dulu agar perbandingan berikutnya tidak error.
+
+-   `bersihkan_kode` mengubah 8888 dan 9999 menjadi `NA`. Tanpa ini, rata-rata hujan menjadi ratusan kali lipat dari seharusnya.
+
+-   `deteksi_iqr` menemukan nilai di luar [Q1 − k·IQR, Q3 + k·IQR], yaitu aturan pencilan standar.
+
+**Kaitan modul:** fungsi dasar dan `return()` (slide 4–5), serta **argumen default** (slide 6–7), seperti `jumlah(x=8, y=8)`. Pengguna bisa mengubah kode atau nilai `k` tanpa mengedit isi fungsi.
+
+**BAGIAN 2**: Kelas S3: Konstruktor + Validasi
+
+```{r}
+buat_hujan <- function(tanggal, rr, id, nama,
+                       kode_tidak_terukur = 8888, kode_tidak_ada = 9999) {
+  n <- length(rr)
+  if (n == 0) stop("Data tidak boleh kosong")
+  if (length(tanggal) != n || length(id) != n || length(nama) != n) {
+    stop("Panjang semua vektor harus sama")
+  }
+  if (!inherits(tanggal, "Date")) stop("tanggal harus bertipe Date")
+  if (any(is.na(tanggal))) stop("Tanggal tidak boleh NA")
+  if (!is.numeric(rr)) stop("rr harus numerik")
+  if (length(unique(id)) > 1 || length(unique(nama)) > 1) {
+    stop("Satu objek hanya boleh memuat satu stasiun; gunakan pisah_stasiun()")
+  }
+  if (any(duplicated(tanggal))) stop("Ada tanggal yang ganda")
+  if (is.unsorted(tanggal)) stop("Tanggal harus terurut naik")
+  if (any(diff(as.numeric(tanggal)) != 1)) {
+    stop("Tanggal harus berurutan harian tanpa loncat")
+  }
+  kode <- c(kode_tidak_terukur, kode_tidak_ada)
+  asli <- rr[!is.na(rr) & !(rr %in% kode)]
+  if (any(asli < 0)) stop("Curah hujan tidak boleh negatif")
+
+  obj <- list(id = id[1], nama = nama[1], tanggal = tanggal,
+              rr_mentah = rr,
+              rr = bersihkan_kode(rr, kode),
+              status = factor(klasifikasi_status(rr, kode_tidak_terukur,
+                                                 kode_tidak_ada),
+                              levels = STATUS_LEVEL))
+  class(obj) <- "hujan"
+  return(obj)
+}
+```
+
+**Penjelasan.** Inti topik Anda. Alurnya sama dengan konstruktor `mhs` di modul: **periksa validitas, bangun list, pasang class, kembalikan objek.** Objek menyimpan `rr_mentah` (asli, masih memuat 8888) dan `rr` (sudah dibersihkan), jadi dampak pembersihan bisa ditunjukkan di grafik poster. Nilai negatif diperiksa **setelah** kode khusus dikecualikan.
+
+**Kaitan modul:** kelas S3 sebagai list + atribut kelas (slide 12–14), konstruktor dan `stop()` (slide 15–17), operator `||` (slide 16).
+
+```{r}
+# Memecah data campuran menjadi satu objek per stasiun
+pisah_stasiun <- function(data, kode_tidak_terukur = 8888,
+                          kode_tidak_ada = 9999) {
+  kolom <- c("tanggal", "rr", "id_wmo", "nama_stasiun")
+  if (!all(kolom %in% names(data))) {
+    stop("Kolom wajib: ", paste(kolom, collapse = ", "))
+  }
+  data$tanggal <- as.Date(data$tanggal)
+  id_per_nama <- tapply(data$id_wmo, data$nama_stasiun,
+                        function(z) length(unique(z)))
+  if (any(id_per_nama > 1)) stop("Ada nama stasiun dengan lebih dari satu id_wmo")
+  hasil <- lapply(split(data, data$id_wmo), function(b) {
+    b <- b[order(b$tanggal), ]
+    buat_hujan(b$tanggal, b$rr, b$id_wmo, b$nama_stasiun,
+               kode_tidak_terukur, kode_tidak_ada)
+  })
+  names(hasil) <- vapply(hasil, function(o) o$nama, character(1))
+  return(hasil)
+}
+
+ke_df <- function(obj) {
+  idx <- as.integer(format(obj$tanggal, "%m"))
+  data.frame(tanggal = obj$tanggal,
+             bulan = factor(nama_bulan[idx], levels = nama_bulan),
+             rr = obj$rr, status = obj$status,
+             stringsAsFactors = FALSE)
+}
+```
+
+**Penjelasan.**
+
+-   `pisah_stasiun` menjawab masalah dua stasiun: data dipecah per `id_wmo`, lalu tiap bagian dikirim ke `buat_hujan`, sehingga hasilnya dua objek yang masing-masing valid. Daftar hasil **terurut menurut `id_wmo`**, jadi Palembang (96223) muncul sebelum Radin Inten II (96295). Kode tetap benar karena elemen diakses lewat nama.
+
+-   `ke_df` mengubah objek menjadi data.frame dengan bulan berurutan kalender. Dipakai semua fungsi analisis supaya kode tidak berulang.
+
+**Kaitan modul:** fungsi yang memanggil fungsi lain, dan konstruktor sebagai fungsi biasa yang dipakai dalam fungsi lain.
+
+**BAGIAN 3:** Funngsi Generik
+
+```{r}
+print.hujan <- function(x, ...) {
+  cat("Data Curah Hujan Harian\n")
+  cat("Stasiun   :", x$nama, "(id_wmo", x$id, ")\n")
+  cat("Periode   :", format(min(x$tanggal)), "s.d.", format(max(x$tanggal)), "\n")
+  cat("Jumlah hari:", length(x$rr), "\n")
+  cat("Data valid :", sum(x$status == "valid"), "hari (",
+      round(mean(x$status == "valid") * 100, 1), "%)\n")
+  invisible(x)
+}
+```
+
+**Penjelasan.** Mengubah tampilan objek `hujan` saat diketik namanya. Tanpa fungsi ini, R mencetak list mentah.
+
+**Kaitan modul:** persis pola `print.mahasiswa` (slide 18–19), yaitu `method.class <- function()`
+
+```{r}
+laporan_kualitas <- function(obj, ...) UseMethod("laporan_kualitas")
+laporan_kualitas.hujan <- function(obj, ...) {
+  d <- ke_df(obj)
+  d$bulan <- droplevels(d$bulan)
+  tb <- table(d$bulan, d$status)
+  total <- rowSums(tb)
+  hasil <- data.frame(bulan = rownames(tb),
+                      n_hari = as.vector(total),
+                      valid = as.vector(tb[, "valid"]),
+                      tidak_terukur = as.vector(tb[, "tidak terukur"]),
+                      tidak_ada_data = as.vector(tb[, "tidak ada data"]),
+                      kosong = as.vector(tb[, "kosong"]),
+                      persen_valid = round(as.vector(tb[, "valid"]) / as.vector(total) * 100, 1),
+                      stringsAsFactors = FALSE)
+  return(hasil)
+}
+```
+
+**Penjelasan.** Menghitung jumlah hari per status untuk tiap bulan, plus persen valid. `droplevels` membuang bulan yang tidak ada datanya (Radin Inten hanya Januari). **Kaitan modul:** generik buatan sendiri dengan `UseMethod` (slide 20), seperti `grade`.
+
+```{r}
+ringkasan_bulanan <- function(obj, ...) UseMethod("ringkasan_bulanan")
+ringkasan_bulanan.hujan <- function(obj, min_hari_valid = 20,
+                                    batas_hujan = 1, ...) {
+  d <- ke_df(obj)
+  d$bulan <- droplevels(d$bulan)
+  hasil <- lapply(split(d, d$bulan), function(x) {
+    v <- x$rr[!is.na(x$rr)]
+    data.frame(bulan = as.character(x$bulan[1]),
+               hari_valid = length(v),
+               total_mm = round(sum(v), 1),
+               rata2_per_hari_valid = if (length(v) > 0) round(mean(v), 2) else NA,
+               hari_hujan = sum(v >= batas_hujan),
+               lengkap = length(v) >= min_hari_valid,
+               stringsAsFactors = FALSE)
+  })
+  hasil <- do.call(rbind, hasil)
+  rownames(hasil) <- NULL
+  return(hasil)
+}
+```
+
+**Penjelasan.** Per bulan: hari valid, total hujan, rata-rata per hari valid, jumlah hari hujan, dan penanda kelengkapan. Rata-rata per hari valid dan penanda `lengkap` penting karena total bulanan bisa menyesatkan: bulan dengan banyak hari kosong tampak lebih kering. **Kaitan modul:** generik + dua argumen default. Angka 20 hari dan 1 mm adalah contoh dari saya, jadi cocokkan dengan sumber resmi dan kutip.
+
+```{r}
+hari_hujan <- function(obj, ...) UseMethod("hari_hujan")
+hari_hujan.hujan <- function(obj, batas = 1, ...) {
+  return(sum(obj$rr >= batas, na.rm = TRUE))
+}
+
+# Hari ekstrem dicari di antara hari hujan saja (karena banyak hari 0 mm
+# membuat IQR seluruh data tidak informatif)
+hari_ekstrem <- function(obj, ...) UseMethod("hari_ekstrem")
+hari_ekstrem.hujan <- function(obj, k = 1.5, batas_hujan = 1, ...) {
+  d <- ke_df(obj)
+  h <- d[!is.na(d$rr) & d$rr >= batas_hujan, ]
+  if (nrow(h) < 4) stop("Hari hujan terlalu sedikit untuk aturan IQR")
+  idx <- deteksi_iqr(h$rr, k)
+  return(h[idx, c("tanggal", "rr")])
+}
+
+# Deret hari kering terpanjang. NA memutus deret (tidak dihitung kering)
+hari_kering_beruntun <- function(obj, ...) UseMethod("hari_kering_beruntun")
+hari_kering_beruntun.hujan <- function(obj, batas = 1, ...) {
+  kering <- !is.na(obj$rr) & obj$rr < batas
+  r <- rle(kering)
+  return(max(c(0, r$lengths[r$values])))
+}
+
+bandingkan_kualitas <- function(daftar) {
+  hasil <- lapply(daftar, function(o) {
+    data.frame(stasiun = o$nama, id_wmo = o$id,
+               awal = min(o$tanggal), akhir = max(o$tanggal),
+               n_hari = length(o$rr),
+               persen_valid = round(mean(o$status == "valid") * 100, 1),
+               stringsAsFactors = FALSE)
+  })
+  hasil <- do.call(rbind, hasil)
+  rownames(hasil) <- NULL
+  return(hasil)
+}
+```
+
+**Penjelasan.**
+
+-   `hari_hujan` menghitung hari dengan hujan ≥ batas; `na.rm = TRUE` mengabaikan hari tidak valid.
+
+-   `hari_ekstrem` memakai IQR **hanya pada hari hujan**. Jika semua hari dipakai, banyaknya hari 0 mm membuat batas atas sangat kecil, sehingga hampir semua hari hujan terdeteksi "ekstrem". Ini keputusan saya, jelaskan di metode.
+
+-   `hari_kering_beruntun` mencari deret hari kering terpanjang dengan `rle`. Hari tidak valid memutus deret, jadi hasilnya bisa lebih pendek dari kenyataan. Tulis sebagai keterbatasan.
+
+-   `bandingkan_kualitas` adalah satu-satunya perbandingan antar stasiun, dan hanya untuk **kualitas data**. Curah hujannya tidak dibandingkan karena periode tidak tumpang tindih.
+
+**Kaitan modul:** generik (`UseMethod`), argumen default, dan `stop()` di dalam method.
+
+```{r}
+#Perbandingan antar stasiun
+bandingkan_kualitas <- function(daftar) {
+  hasil <- lapply(daftar, function(o) {
+    data.frame(stasiun = o$nama, id_wmo = o$id,
+               awal = min(o$tanggal), akhir = max(o$tanggal),
+               n_hari = length(o$rr),
+               persen_valid = round(mean(o$status == "valid") * 100, 1),
+               stringsAsFactors = FALSE)
+  })
+  hasil <- do.call(rbind, hasil)
+  rownames(hasil) <- NULL
+  return(hasil)
+}
+```
+
+**Penjelasan.** Satu-satunya perbandingan antar stasiun di tugas ini, dan hanya untuk **kualitas data**. Curah hujannya tidak dibandingkan karena periode keduanya tidak tumpang tindih.
+
+**BAGIAN 3B**: Visualisasi
+
+```{r}
+# (1) Kualitas data per bulan: grafik batang bertumpuk
+plot_kualitas <- function(obj, ...) UseMethod("plot_kualitas")
+plot_kualitas.hujan <- function(obj, ...) {
+  lap <- laporan_kualitas(obj)
+  m <- t(as.matrix(lap[, c("valid", "tidak_terukur", "tidak_ada_data", "kosong")]))
+  colnames(m) <- substr(lap$bulan, 1, 3)
+  barplot(m, col = c("steelblue", "orange", "firebrick", "grey70"),
+          main = paste("Kualitas Data Harian -", obj$nama),
+          ylab = "Jumlah hari", ylim = c(0, max(colSums(m)) * 1.35),
+          legend.text = c("valid", "tidak terukur", "tidak ada data", "kosong"),
+          args.legend = list(x = "top", horiz = TRUE, cex = 0.7, bty = "n"))
+  invisible(obj)
+}
+
+# (2) Curah hujan harian; hari tidak valid ditandai x merah
+# plot() adalah fungsi generik bawaan, seperti print()
+plot.hujan <- function(x, ...) {
+  d <- ke_df(x)
+  plot(d$tanggal, ifelse(is.na(d$rr), 0, d$rr), type = "h", lwd = 2,
+       col = "steelblue", xlab = "Tanggal", ylab = "Curah hujan (mm/hari)",
+       main = paste("Curah Hujan Harian -", x$nama), ...)
+  gagal <- is.na(d$rr)
+  points(d$tanggal[gagal], rep(0, sum(gagal)), pch = 4, col = "red", cex = 0.7)
+  legend("topright", legend = c("curah hujan valid", "tidak valid (NA)"),
+         col = c("steelblue", "red"), lty = c(1, NA), pch = c(NA, 4),
+         cex = 0.7, bty = "n")
+  invisible(x)
+}
+
+# (3) Total bulanan; bulan kurang lengkap diberi warna abu-abu
+plot_bulanan <- function(obj, ...) UseMethod("plot_bulanan")
+plot_bulanan.hujan <- function(obj, min_hari_valid = 20, ...) {
+  r <- ringkasan_bulanan(obj, min_hari_valid = min_hari_valid)
+  barplot(r$total_mm, names.arg = substr(r$bulan, 1, 3),
+          col = ifelse(r$lengkap, "steelblue", "grey70"),
+          main = paste("Total Curah Hujan Bulanan -", obj$nama),
+          ylab = "Total hujan hari valid (mm)")
+  legend("topright", legend = c("bulan lengkap", "bulan kurang lengkap"),
+         fill = c("steelblue", "grey70"), cex = 0.7, bty = "n")
+  invisible(obj)
+}
+
+# (4) Komposisi status seluruh data (poster: "berapa persen data valid?")
+WARNA_STATUS <- c("valid" = "steelblue", "tidak terukur" = "orange",
+                  "tidak ada data" = "firebrick", "kosong" = "grey70")
+plot_komposisi <- function(daftar, ...) {
+  st <- unlist(lapply(daftar, function(o) as.character(o$status)))
+  tb <- table(factor(st, levels = STATUS_LEVEL))
+  tb <- tb[tb > 0]
+  persen <- round(tb / sum(tb) * 100, 1)
+  pie(tb, labels = paste0(names(tb), "\n", tb, " hari (", persen, "%)"),
+      col = WARNA_STATUS[names(tb)], main = "Komposisi Data Harian 2019")
+  invisible(tb)
+}
+
+# (5) Dampak pembersihan: rata-rata bila 8888 salah dibaca sebagai angka
+plot_dampak_pembersihan <- function(obj, ...) {
+  nilai <- c(mean(obj$rr_mentah, na.rm = TRUE), mean(obj$rr, na.rm = TRUE))
+  b <- barplot(nilai, col = c("firebrick", "steelblue"),
+               names.arg = c("Kode dibaca\nsebagai angka", "Setelah\ndibersihkan"),
+               ylab = "Rata-rata curah hujan harian (mm)",
+               ylim = c(0, max(nilai) * 1.15),
+               main = paste("Dampak Kode 8888 -", obj$nama))
+  text(b, nilai, labels = round(nilai, 1), pos = 3)
+  invisible(nilai)
+}
+```
+
+**Penjelasan.**
+
+| Fungsi | Gambar yang dihasilkan | Pesan |
+|----|----|----|
+| `plot_kualitas` | Batang bertumpuk per bulan | Bulan mana yang datanya paling bolong |
+| `plot` (`plot.hujan`) | Batang harian, tanda x merah di hari tidak valid | Pola hujan dan kemarau, plus hari yang tidak bisa dipakai |
+| `plot_bulanan` | Total bulanan, bulan kurang lengkap berwarna abu-abu | Total bulanan tidak boleh dibaca sendirian |
+| `plot_komposisi` | Diagram lingkaran status data | Berapa persen data valid |
+| `plot_dampak_pembersihan` | Dua batang: rata-rata mentah vs bersih | Tanpa validasi, hasilnya salah total |
+
+Hari tidak valid digambar setinggi 0 karena `NA` tidak bisa digambar, tetapi tanda x merah membedakannya dari hujan nol sungguhan. `plot_komposisi` membuang kategori yang jumlahnya nol, sehingga kategori "tidak ada data" tidak muncul jika kode 9999 tidak ada.
+
+**Kaitan modul:** `plot` adalah fungsi generik bawaan seperti `print`, jadi `plot.hujan` memakai aturan `method.class` yang sama (slide 18). `plot_kualitas` dan `plot_bulanan` memakai `UseMethod` (slide 20). `plot_komposisi` dan `plot_dampak_pembersihan` adalah fungsi biasa.
+
+**Bagian 4**: Membaca Data
+
+```{r}
+d <- data_hujan
+str(d)
+cat("Jumlah baris:", nrow(d), "\n")
+print(table(d$nama_stasiun))
+cat("Kode 8888:", sum(d$rr == 8888, na.rm = TRUE),
+    "| Kode 9999:", sum(d$rr == 9999, na.rm = TRUE),
+    "| Kosong:", sum(is.na(d$rr)), "\n")
+
+daftar <- pisah_stasiun(d)
+```
+
+**Penjelasan.** Dataset diambil dari Bagian 0 (tidak ada lagi `read.csv`; barisnya masih ada sebagai komentar jika dibutuhkan). Hasil cetaknya harus 365 baris, 31 hari Radin Inten II, 334 hari Palembang, kode 8888 sebanyak 32, kode 9999 sebanyak 0, dan sel kosong sebanyak 48. `daftar` berisi dua objek `hujan`.
+
+**BAGIAN 5**: Analisis dan Visualisasi
+
+```{r}
+for (o in daftar) print(o)
+
+cat("\n--- Perbandingan kualitas data antar stasiun ---\n")
+print(bandingkan_kualitas(daftar))
+
+for (nm in names(daftar)) {
+  o <- daftar[[nm]]
+  cat("\n=====", nm, "=====\n")
+  cat("\n-- Laporan kualitas per bulan --\n");  print(laporan_kualitas(o))
+  cat("\n-- Ringkasan bulanan --\n");           print(ringkasan_bulanan(o))
+  cat("\nHari hujan (>= 1 mm)   :", hari_hujan(o), "\n")
+  cat("Hari hujan (>= 5 mm)   :", hari_hujan(o, batas = 5), "\n")
+  cat("Hari kering beruntun terpanjang:", hari_kering_beruntun(o), "hari\n")
+  cat("\n-- Hari ekstrem (IQR pada hari hujan) --\n")
+  print(tryCatch(hari_ekstrem(o), error = function(e) conditionMessage(e)))
+}
+
+plot_komposisi(daftar)
+plot_dampak_pembersihan(daftar[["Stasiun Klimatologi Palembang"]])
+
+for (nm in names(daftar)) {
+  o <- daftar[[nm]]
+  par(mfrow = c(3, 1))
+  plot_kualitas(o)
+  plot(o)
+  plot_bulanan(o)
+  par(mfrow = c(1, 1))
+}
+```
+
+**Penjelasan.** Semua fungsi dipanggil pada kedua stasiun. Dua pemanggilan `hari_hujan` memperlihatkan argumen default yang bisa diganti (`batas = 5`). `tryCatch` mencegah skrip berhenti jika hari hujan terlalu sedikit untuk IQR.
+
+Dua hal praktis:
+
+-   Jika muncul error *figure margins too large*, perbesar panel Plots di RStudio, atau simpan tiap grafik ke PNG.
+
+-   Panggilan `plot_dampak_pembersihan(daftar[["Stasiun Klimatologi Palembang"]])` memakai nama stasiun yang ditulis manual. Cek dengan `names(daftar)` jika error.
+
+**Bagian 6**: Uji Validasi Konstruktor
+
+```{r}
+uji <- function(label, ekspresi) {
+  hasil <- tryCatch({ ekspresi; "LOLOS (tidak ada error)" },
+                    error = function(e) paste("DITOLAK:", conditionMessage(e)))
+  cat(sprintf("%-30s -> %s\n", label, hasil))
+}
+t3   <- as.Date("2019-01-01") + 0:2
+id3  <- rep("A", 3)
+nm3  <- rep("Stasiun A", 3)
+
+cat("\n--- Uji data salah ---\n")
+uji("data valid (kontrol)",    buat_hujan(t3, c(1, 0, 8888), id3, nm3))
+uji("curah hujan negatif",     buat_hujan(t3, c(1, -5, 2), id3, nm3))
+uji("tanggal ganda",           buat_hujan(c(t3[1], t3[1], t3[2]), c(1, 2, 3), id3, nm3))
+uji("tanggal tidak berurutan", buat_hujan(t3[c(2, 1, 3)], c(1, 2, 3), id3, nm3))
+uji("tanggal loncat",          buat_hujan(t3[c(1, 3)], c(1, 2), id3[1:2], nm3[1:2]))
+uji("panjang vektor beda",     buat_hujan(t3, c(1, 2), id3, nm3))
+uji("dua stasiun satu objek",  buat_hujan(t3, c(1, 2, 3), c("A", "A", "B"), c("S1", "S1", "S2")))
+uji("rr bukan angka",          buat_hujan(t3, c("1", "2", "3"), id3, nm3))
+uji("id sama nama beda",       pisah_stasiun(data.frame(tanggal = as.character(t3), rr = 1:3,
+                                  id_wmo = "A", nama_stasiun = c("S1", "S1", "S2"))))
+uji("nama sama id beda",       pisah_stasiun(data.frame(tanggal = as.character(t3), rr = 1:3,
+                                  id_wmo = c("A", "A", "B"), nama_stasiun = "S1")))
+```
+
+**Penjelasan.** `uji` menjalankan kode yang sengaja salah di dalam `tryCatch`, lalu mencetak apakah ditolak beserta pesannya. **Hasil yang benar:** baris kontrol harus **LOLOS**, dan sembilan baris lainnya harus **DITOLAK** dengan pesan yang sesuai labelnya. Jika kontrol ikut ditolak, ada yang salah di konstruktor. Simpan tangkapan layar output ini sebagai bukti validasi untuk laporan dan poster.
+
+**Kaitan modul:** pertanyaan "apa yang terjadi jika `mhs("Ingrid", 24, 4.5)`" (slide 17).
+
+**Bagian 7 dan 8**: Keterbatasan S3 dan Tes Cepat (Bahan pembahasan, sejalan dengan m\$gpa \<- 8)
+
+```{r}
+# 7. KETERBATASAN KELAS S3
+o_rusak <- daftar[[1]]
+o_rusak$rr[1] <- -5
+cat("rr[1] sekarang:", o_rusak$rr[1], "(tidak valid, tetapi diterima)\n")
+
+# 8. TES CEPAT
+stopifnot(length(daftar) == 2,
+          sum(sapply(daftar, function(o) length(o$rr))) == nrow(d),
+          all(sapply(daftar, function(o) all(is.na(o$rr) | o$rr >= 0))))
+cat("\nSemua tes dasar lolos.\n")
+```
+
+**Penjelasan.**
+
+-   Bagian 7 menunjukkan bahwa konstruktor hanya melindungi saat objek **dibuat**. Setelah itu nilai bisa diubah sembarangan. Ini padanan langsung dari `m$gpa <- 8` di modul, dan bahan pembahasan yang baik. `daftar[[1]]` adalah Palembang karena urutan menurut `id_wmo`.
+
+-   Bagian 8 adalah tiga pemeriksaan otomatis: ada dua objek, jumlah hari semua objek sama dengan jumlah baris data, dan tidak ada curah hujan negatif.
+
+**Kaitan modul:** slide 17 ("Apa yang terjadi? Apa yang dapat Anda simpulkan?") dan pengantar S4 (slide 21).
+
+SIMPAN GAMBAR UNTUK POSTER (satu grafik per file, folder gambar_poster)
+
+```{r}
+dir.create("gambar_poster", showWarnings = FALSE)
+pal <- daftar[["Stasiun Klimatologi Palembang"]]
+rad <- daftar[["Stasiun Meteorologi Radin Inten II"]]
+
+simpan_png <- function(nama_file, ekspresi) {
+  png(file.path("gambar_poster", nama_file), width = 2400, height = 1500, res = 300)
+  on.exit(dev.off())
+  ekspresi                      # grafik digambar ke file PNG
+  invisible(nama_file)
+}
+
+simpan_png("1_dampak_kode8888.png",             plot_dampak_pembersihan(pal))
+simpan_png("2_komposisi_data.png",              plot_komposisi(daftar))
+simpan_png("3_kualitas_data_palembang.png",     plot_kualitas(pal))
+simpan_png("4_curah_hujan_harian_palembang.png", plot(pal))
+simpan_png("5_total_bulanan_palembang.png",     plot_bulanan(pal))   # opsional
+simpan_png("6_curah_hujan_harian_radininten.png", plot(rad))         # opsional (data 1 bulan)
+
+cat("Gambar poster tersimpan di:", normalizePath("gambar_poster"), "\n")
+print(list.files("gambar_poster"))
+```
